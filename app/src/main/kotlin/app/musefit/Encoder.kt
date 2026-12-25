@@ -84,6 +84,7 @@ class Encoder(private val context: Context) {
                 .setVideoMimeType(MimeTypes.VIDEO_H264)
                 .setAudioMimeType(MimeTypes.AUDIO_AAC)
                 .setEncoderFactory(encoders)
+                .setMaxDelayBetweenMuxerSamplesMs(STALL_TIMEOUT_MS)
                 .build()
             val poller = launch {
                 val holder = ProgressHolder()
@@ -141,6 +142,9 @@ class Encoder(private val context: Context) {
 
     private companion object {
         const val MAX_ATTEMPTS = 4
+
+        /** 既定の25秒では、遅い端末で正常な変換まで打ち切られることがある。 */
+        const val STALL_TIMEOUT_MS = 120_000L
 
         /** 60fps などは 30fps に落とし、限られた容量を1コマごとの画質に回す。 */
         const val MAX_FPS = 30f
